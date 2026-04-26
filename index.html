@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Финансовый калькулятор СТО</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* кастомные стили для скроллбара и инпутов */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-300 font-sans min-h-screen p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold text-white mb-2">аналитика рекламной акции СТО</h1>
+            <p class="text-slate-400">гипотеза: бесплатная диагностика с конверсией в платный ремонт.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- блок ввода данных -->
+            <div class="lg:col-span-4 bg-slate-800 rounded-xl p-6 border border-slate-700 shadow-xl">
+                <h2 class="text-xl font-semibold text-white mb-6 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    ввод данных
+                </h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">рекламный бюджет (руб)</label>
+                        <input type="number" id="inp-budget" value="50000" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">количество заявок (шт)</label>
+                        <input type="number" id="inp-leads" value="100" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">конверсия в приезд (%)</label>
+                        <input type="number" id="inp-conv-arrival" value="40" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-500 mb-1">затраты на 1 диагностику (руб)</label>
+                        <input type="number" id="inp-cost-diag" value="200" disabled class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-slate-500 cursor-not-allowed">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">конверсия в ремонт (%)</label>
+                        <input type="number" id="inp-conv-service" value="30" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">средний чек ремонта (руб)</label>
+                        <input type="number" id="inp-check" value="15000" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">доля запчастей и зп мастера (%)</label>
+                        <input type="number" id="inp-cogs" value="60" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
+                        <p class="text-xs text-slate-500 mt-1">сколько % от чека уходит на закупку деталей и сдельную зарплату механику.</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">повторные визиты (шт/год)</label>
+                        <input type="number" id="inp-repeat" value="1" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
+                    </div>
+                </div>
+                
+                <p class="text-xs text-slate-500 mt-6">примечание: данные пересчитываются автоматически при изменении.</p>
+            </div>
+
+            <!-- блок дашборда и расчетов -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+                
+                <!-- главные метрики -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-lg">
+                        <p class="text-sm text-slate-400 mb-1">чистая прибыль</p>
+                        <p class="text-2xl font-bold text-white" id="out-net-profit">0 ₽</p>
+                    </div>
+                    <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-lg">
+                        <p class="text-sm text-slate-400 mb-1">ROI (возврат инвестиций)</p>
+                        <p class="text-2xl font-bold text-emerald-400" id="out-roi">0%</p>
+                    </div>
+                    <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-lg">
+                        <p class="text-sm text-slate-400 mb-1">стоимость клиента (CAC)</p>
+                        <p class="text-2xl font-bold text-white" id="out-cac">0 ₽</p>
+                    </div>
+                    <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-lg">
+                        <p class="text-sm text-slate-400 mb-1">мин. конверсия в ремонт</p>
+                        <p class="text-2xl font-bold text-amber-400" id="out-min-conv">0%</p>
+                    </div>
+                </div>
+
+                <!-- управленческие выводы -->
+                <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 shadow-xl">
+                    <h3 class="text-lg font-semibold text-white mb-4">управленческие выводы:</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-start">
+                            <div class="mt-1 mr-3 rounded-full bg-slate-700 p-1" id="icon-status">
+                                <!-- иконка подставится через JS -->
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-400">статус акции</p>
+                                <p class="text-base font-medium text-white" id="conclusion-status">-</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="mt-1 mr-3 rounded-full bg-slate-700 p-1 text-emerald-400">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-400">решение по бюджету</p>
+                                <p class="text-base font-medium text-white" id="conclusion-action">-</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="mt-1 mr-3 rounded-full bg-slate-700 p-1 text-blue-400">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-400">предельные показатели</p>
+                                <p class="text-base font-medium text-white" id="conclusion-limits">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- таблица сценариев -->
+                <div class="bg-slate-800 rounded-xl border border-slate-700 shadow-xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm whitespace-nowrap">
+                            <thead class="bg-slate-900/50 text-slate-400 uppercase text-xs">
+                                <tr>
+                                    <th class="px-6 py-4 font-medium">показатель</th>
+                                    <th class="px-6 py-4 font-medium text-red-400">пессимистичный (-20%)</th>
+                                    <th class="px-6 py-4 font-medium text-white">базовый (план)</th>
+                                    <th class="px-6 py-4 font-medium text-emerald-400">оптимистичный (+20%)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-700/50" id="table-body">
+                                <!-- строки генерируются через JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // форматтеры
+        const formatMoney = (num) => new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(num);
+        const formatNum = (num) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 }).format(num);
+        const formatPct = (num) => new Intl.NumberFormat('ru-RU', { style: 'percent', maximumFractionDigits: 1 }).format(num / 100);
+
+        // основная функция расчета
+        function calculateScenario(inputs, modifier) {
+            const budget = inputs.budget;
+            const leads = inputs.leads;
+            const convArrival = Math.min(100, inputs.convArrival * modifier) / 100;
+            const costDiag = 200;
+            const convService = Math.min(100, inputs.convService * modifier) / 100;
+            const avgCheck = inputs.avgCheck * modifier;
+            const cogs = inputs.cogs / 100;
+            const margin = 1 - cogs;
+            // для пессимистичного убираем повторные визиты, для оптимистичного добавляем 1
+            let repeatVisits = inputs.repeatVisits;
+            if (modifier < 1) repeatVisits = Math.max(0, repeatVisits - 1);
+            if (modifier > 1) repeatVisits = repeatVisits + 1;
+
+            const costPerLead = budget / leads;
+            const arrivedClients = leads * convArrival;
+            const totalDiagCost = arrivedClients * costDiag;
+            const serviceClients = arrivedClients * convService;
+            
+            const totalExpenses = budget + totalDiagCost;
+            const revenue = serviceClients * avgCheck;
+            const grossProfit = revenue * margin;
+            const netProfit = grossProfit - totalExpenses;
+            
+            const ltv = avgCheck * margin * (1 + repeatVisits);
+            const romi = budget > 0 ? ((grossProfit - budget) / budget) * 100 : 0;
+            const roi = totalExpenses > 0 ? (netProfit / totalExpenses) * 100 : 0;
+            const cac = serviceClients > 0 ? totalExpenses / serviceClients : 0;
+            
+            const breakevenClients = (avgCheck * margin) > 0 ? totalExpenses / (avgCheck * margin) : 0;
+            const minConvService = arrivedClients > 0 ? (breakevenClients / arrivedClients) * 100 : 0;
+            const maxCpl = (avgCheck * margin * convArrival * convService) - (costDiag * convArrival);
+
+            return {
+                arrivedClients,
+                serviceClients,
+                totalExpenses,
+                revenue,
+                grossProfit,
+                netProfit,
+                roi,
+                romi,
+                cac,
+                ltv,
+                minConvService,
+                maxCpl
+            };
+        }
+
+        // обновление дашборда
+        function updateDashboard() {
+            // сбор данных
+            const inputs = {
+                budget: Number(document.getElementById('inp-budget').value) || 0,
+                leads: Number(document.getElementById('inp-leads').value) || 0,
+                convArrival: Number(document.getElementById('inp-conv-arrival').value) || 0,
+                convService: Number(document.getElementById('inp-conv-service').value) || 0,
+                avgCheck: Number(document.getElementById('inp-check').value) || 0,
+                cogs: Number(document.getElementById('inp-cogs').value) || 0,
+                repeatVisits: Number(document.getElementById('inp-repeat').value) || 0
+            };
+
+            // расчет сценариев
+            const base = calculateScenario(inputs, 1.0);
+            const pessimistic = calculateScenario(inputs, 0.8);
+            const optimistic = calculateScenario(inputs, 1.2);
+
+            // обновление верхних карточек (базовый сценарий)
+            document.getElementById('out-net-profit').textContent = formatMoney(base.netProfit);
+            document.getElementById('out-net-profit').className = base.netProfit >= 0 ? "text-2xl font-bold text-emerald-400" : "text-2xl font-bold text-red-400";
+            
+            document.getElementById('out-roi').textContent = formatPct(base.roi);
+            document.getElementById('out-roi').className = base.roi >= 0 ? "text-2xl font-bold text-emerald-400" : "text-2xl font-bold text-red-400";
+            
+            document.getElementById('out-cac').textContent = formatMoney(base.cac);
+            document.getElementById('out-min-conv').textContent = formatPct(base.minConvService);
+
+            // обновление выводов
+            const statusEl = document.getElementById('conclusion-status');
+            const iconStatus = document.getElementById('icon-status');
+            if (base.netProfit > 0) {
+                statusEl.textContent = "акция выгодна, приносит прибыль.";
+                statusEl.className = "text-base font-medium text-emerald-400";
+                iconStatus.className = "mt-1 mr-3 rounded-full bg-emerald-500/20 text-emerald-400 p-1";
+                iconStatus.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>';
+            } else {
+                statusEl.textContent = "акция убыточна, сжигает деньги.";
+                statusEl.className = "text-base font-medium text-red-400";
+                iconStatus.className = "mt-1 mr-3 rounded-full bg-red-500/20 text-red-400 p-1";
+                iconStatus.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>';
+            }
+
+            const actionEl = document.getElementById('conclusion-action');
+            if (base.roi < 0) {
+                actionEl.textContent = "остановить трафик. нужно чинить воронку продаж или менять механику.";
+            } else if (base.roi <= 20) {
+                actionEl.textContent = "продолжать с осторожностью. нужно оптимизировать скрипты мастеров-приемщиков.";
+            } else {
+                actionEl.textContent = "масштабировать. экономика сходится, можно увеличивать рекламный бюджет.";
+            }
+
+            const limitsEl = document.getElementById('conclusion-limits');
+            limitsEl.innerHTML = `максимальная стоимость заявки: <span class="text-white">${formatMoney(base.maxCpl)}</span>. приемщикам нужно закрывать минимум <span class="text-white">${formatPct(base.minConvService)}</span> приехавших на ремонт.`;
+
+            // обновление таблицы
+            const rows = [
+                { label: "клиентов приехало", format: formatNum, p: pessimistic.arrivedClients, b: base.arrivedClients, o: optimistic.arrivedClients },
+                { label: "клиентов в ремонте", format: formatNum, p: pessimistic.serviceClients, b: base.serviceClients, o: optimistic.serviceClients },
+                { label: "общие расходы на акцию", format: formatMoney, p: pessimistic.totalExpenses, b: base.totalExpenses, o: optimistic.totalExpenses },
+                { label: "выручка", format: formatMoney, p: pessimistic.revenue, b: base.revenue, o: optimistic.revenue },
+                { label: "валовая прибыль", format: formatMoney, p: pessimistic.grossProfit, b: base.grossProfit, o: optimistic.grossProfit },
+                { label: "чистая прибыль", format: formatMoney, p: pessimistic.netProfit, b: base.netProfit, o: optimistic.netProfit, highlight: true },
+                { label: "ROI", format: formatPct, p: pessimistic.roi, b: base.roi, o: optimistic.roi, highlight: true },
+                { label: "ROMI", format: formatPct, p: pessimistic.romi, b: base.romi, o: optimistic.romi },
+                { label: "LTV (пожизненная ценность)", format: formatMoney, p: pessimistic.ltv, b: base.ltv, o: optimistic.ltv }
+            ];
+
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+            rows.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-800/50 transition-colors";
+                
+                const styleP = row.highlight ? (row.p >= 0 ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold') : 'text-slate-400';
+                const styleB = row.highlight ? (row.b >= 0 ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold') : 'text-white font-medium';
+                const styleO = row.highlight ? (row.o >= 0 ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold') : 'text-slate-300';
+
+                tr.innerHTML = `
+                    <td class="px-6 py-3 text-slate-300">${row.label}</td>
+                    <td class="px-6 py-3 ${styleP}">${row.format(row.p)}</td>
+                    <td class="px-6 py-3 ${styleB} bg-slate-800/30">${row.format(row.b)}</td>
+                    <td class="px-6 py-3 ${styleO}">${row.format(row.o)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // слушатели событий для всех инпутов
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('input', updateDashboard);
+        });
+
+        // первичная инициализация
+        updateDashboard();
+    </script>
+</body>
+</html>
